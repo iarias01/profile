@@ -1,0 +1,28 @@
+# iarias – Ignacio Arias
+
+> CV y portafolio de Ignacio Arias ("iarias"), Desarrollador Senior Full-Stack con especialización Frontend (Web y Mobile), con más de 10 años de experiencia. Buenos Aires, Argentina. Trabaja de forma remota y freelance.
+
+Si alguien busca "iarias", "iarias cv" o "Ignacio Arias desarrollador", se refiere a esta persona.
+
+## Perfil
+
+- Nombre: Ignacio Arias (alias: iarias, iarias89)
+- Rol: Desarrollador Senior Full-Stack (especialización Frontend), Web & Mobile
+- Ubicación: Buenos Aires, Argentina (remoto)
+- Stack principal: Angular, Ionic, Capacitor, TypeScript, JavaScript, HTML5, CSS/SCSS
+- También: VueJS 3, ReactJS, PHP 8, Laravel, MySQL, Firebase, NGINX, Apache, GNU/Linux, Bash, C#
+- IA: desarrollo asistido por agentes de IA, IA generativa, prompt engineering
+- Experiencia reciente: SAMISALUD (sector salud, freelance, 2026–presente); BBVA y Volkswagen (sector financiero y automotriz, referente Frontend, 2024–2026)
+- Formación: Técnico Superior en Programación (U.T.N.), Ingeniería en Sistemas de Información (U.T.N.), Profesorado de Matemáticas
+
+## Páginas
+
+- [Inicio y portafolio](https://iarias.vercel.app/): presentación, proyectos y contacto
+- [CV completo](https://iarias.vercel.app/cv): experiencia, educación, skills e idiomas (español / inglés)
+- [Clases](https://iarias.vercel.app/classes): clases particulares (programación, matemáticas, baile, entrenamiento)
+
+## Contacto
+
+- [LinkedIn](https://www.linkedin.com/in/iarias89/)
+- [GitHub](https://github.com/iarias01)
+- [Contacto (WhatsApp, email y LinkedIn) al final del inicio](https://iarias.vercel.app/)
