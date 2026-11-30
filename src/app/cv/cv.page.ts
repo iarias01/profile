@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
 import { Observable, Subscription, forkJoin, of, switchMap, tap } from 'rxjs';
 import { TranslationService } from '../services/translation.service';
 
@@ -101,12 +102,15 @@ export class CvPage implements OnInit, OnDestroy {
   private cache: { [folder: string]: CvData } = {};
   private langSub?: Subscription;
   private pageStyle?: HTMLStyleElement;
+  private prevTitle?: string;
 
   constructor(
     private http: HttpClient,
     private translationService: TranslationService,
     private el: ElementRef<HTMLElement>,
     route: ActivatedRoute,
+    private titleService: Title,
+    private meta: Meta,
   ) {
     const variant = route.snapshot.data['variant'];
     this.isGeneral = ['general', 'escolar', 'gym'].includes(variant);
@@ -115,6 +119,21 @@ export class CvPage implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     document.body.classList.add('cv-print');
+
+    if (this.isGeneral) {
+      // Variantes de CV: no indexar para no competir con /cv
+      this.meta.updateTag({ name: 'robots', content: 'noindex, follow' });
+    } else {
+      this.prevTitle = this.titleService.getTitle();
+      this.titleService.setTitle(
+        'iarias CV | Curriculum de Ignacio Arias – Desarrollador Web & Mobile',
+      );
+      this.meta.updateTag({
+        name: 'description',
+        content:
+          'iarias CV: curriculum vitae de Ignacio Arias, Desarrollador Web y Mobile. Experiencia, educación, skills (Angular, Ionic, Capacitor, TypeScript) y contacto.',
+      });
+    }
 
     if (this.isGeneral) {
       document.documentElement.lang = 'es';
@@ -135,6 +154,8 @@ export class CvPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     document.body.classList.remove('cv-print');
+    if (this.prevTitle) this.titleService.setTitle(this.prevTitle);
+    this.meta.updateTag({ name: 'robots', content: 'index, follow, max-image-preview:large' });
     this.langSub?.unsubscribe();
     this.pageStyle?.remove();
   }

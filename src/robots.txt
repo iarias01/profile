@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /presupuestos
+
+Sitemap: https://iarias.vercel.app/sitemap.xml
