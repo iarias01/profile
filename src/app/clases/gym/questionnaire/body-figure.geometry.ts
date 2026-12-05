@@ -13,7 +13,7 @@ export type HairStyle =
   | 'buzz'
   | 'quiff';
 
-export type Pose = 'stand' | 'hip' | 'flex';
+export type Pose = 'stand' | 'hip' | 'flex' | 'raise';
 
 export interface BodyShape {
   neck: number;
@@ -34,7 +34,10 @@ export interface BodyShape {
 }
 
 export interface Limb {
-  d: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
   width: number;
   shade: boolean;
 }
@@ -94,9 +97,13 @@ function smooth(points: Point[]): string {
   return `M ${f(points[0][0])} ${f(points[0][1])}${curve(points)}`;
 }
 
-export function buildBodyGeometry(s: BodyShape, female: boolean): BodyGeometry {
+export function buildBodyGeometry(
+  s: BodyShape,
+  female: boolean,
+  poseOverride?: Pose,
+): BodyGeometry {
   const muscle = s.muscle ?? 0;
-  const pose = s.pose ?? 'stand';
+  const pose = poseOverride ?? s.pose ?? 'stand';
 
   // Torso ------------------------------------------------------
   const profile: Point[] = [
@@ -216,7 +223,7 @@ export function buildBodyGeometry(s: BodyShape, female: boolean): BodyGeometry {
     suit.push(`M ${[...l, ...r].join(' L ')} Z`);
   }
 
-  // Brazos -----------------------------------------------------
+  // Brazos (siempre 2 segmentos y 1 mano por lado, para poder interpolar poses)
   const arms: Limb[] = [];
   const hands: Blob[] = [];
   const bulges: Blob[] = [];
@@ -227,13 +234,20 @@ export function buildBodyGeometry(s: BodyShape, female: boolean): BodyGeometry {
     const shade = side === 1;
     const armPose: Pose =
       pose === 'hip' ? (side === -1 ? 'hip' : 'stand') : pose;
+    const limb = (
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+      width: number,
+    ): Limb => ({ x1: x(ax), y1: ay, x2: x(bx), y2: by, width, shade });
 
     if (armPose === 'flex') {
       const elbowX = s.shoulders + 15;
       const fistX = s.shoulders + 16.5;
       arms.push(
-        { d: `M ${f(x(shoulderX))} 60 L ${f(x(elbowX))} 63`, width: s.upperArm, shade },
-        { d: `M ${f(x(elbowX))} 63 L ${f(x(fistX))} 37`, width: s.forearm, shade },
+        limb(shoulderX, 60, elbowX, 63, s.upperArm),
+        limb(elbowX, 63, fistX, 37, s.forearm),
       );
       bulges.push({
         cx: x(shoulderX + (elbowX - shoulderX) * 0.58),
@@ -244,12 +258,21 @@ export function buildBodyGeometry(s: BodyShape, female: boolean): BodyGeometry {
       });
       const r = s.forearm * 0.6 + 1.2;
       hands.push({ cx: x(fistX), cy: 33.5, rx: r, ry: r, shade });
+    } else if (armPose === 'raise') {
+      const elbowX = s.shoulders + 8;
+      const handX = s.shoulders + 13;
+      arms.push(
+        limb(shoulderX, 60, elbowX, 38, s.upperArm),
+        limb(elbowX, 38, handX, 15, s.forearm),
+      );
+      const r = s.forearm * 0.6 + 1.2;
+      hands.push({ cx: x(handX + 0.5), cy: 11.5, rx: r, ry: r * 1.1, shade });
     } else if (armPose === 'hip') {
       const elbowX = Math.max(s.chest, s.waist) + s.upperArm / 2 + 9;
       const handX = s.waist + 1.5;
       arms.push(
-        { d: `M ${f(x(shoulderX))} 60 L ${f(x(elbowX))} 90`, width: s.upperArm, shade },
-        { d: `M ${f(x(elbowX))} 90 L ${f(x(handX))} 106`, width: s.forearm, shade },
+        limb(shoulderX, 60, elbowX, 90, s.upperArm),
+        limb(elbowX, 90, handX, 106, s.forearm),
       );
       hands.push({
         cx: x(handX),
@@ -265,8 +288,8 @@ export function buildBodyGeometry(s: BodyShape, female: boolean): BodyGeometry {
       );
       const wristX = Math.max(elbowX + 1.5, s.hips + s.forearm / 2 + 3);
       arms.push(
-        { d: `M ${f(x(shoulderX))} 60 L ${f(x(elbowX))} 101`, width: s.upperArm, shade },
-        { d: `M ${f(x(elbowX))} 101 L ${f(x(wristX))} 141`, width: s.forearm, shade },
+        limb(shoulderX, 60, elbowX, 101, s.upperArm),
+        limb(elbowX, 101, wristX, 141, s.forearm),
       );
       hands.push({
         cx: x(wristX + 0.5),
