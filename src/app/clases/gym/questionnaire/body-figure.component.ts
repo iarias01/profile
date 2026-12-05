@@ -18,9 +18,15 @@ export type { BodyShape } from './body-figure.geometry';
   selector: 'app-body-figure',
   standalone: false,
   template: `
-    <svg viewBox="0 0 120 240" role="img" [attr.aria-label]="label">
+    <svg
+      viewBox="0 0 120 240"
+      role="img"
+      [attr.aria-label]="label"
+      [class.is-active]="active"
+    >
       <ng-container *ngIf="g">
         <ellipse class="ground" cx="60" cy="230" rx="27" ry="4" />
+        <g class="body">
 
         <!-- Pelo de atrás -->
         <path *ngIf="g.hairBack" class="hair" [attr.d]="g.hairBack" />
@@ -88,6 +94,7 @@ export type { BodyShape } from './body-figure.geometry';
         <!-- Cabeza (sin rostro, como en la ilustración plana) -->
         <ellipse class="skin" cx="60" cy="24" rx="11" ry="13" />
         <path class="hair" [attr.d]="g.hairFront" />
+        </g>
       </ng-container>
     </svg>
   `,
@@ -125,10 +132,12 @@ export type { BodyShape } from './body-figure.geometry';
       }
       .clothes {
         fill: var(--fig-clothes, #ee7b6d);
+        transition: fill 0.3s ease;
       }
       .strap {
         fill: none;
         stroke: var(--fig-clothes, #ee7b6d);
+        transition: stroke 0.3s ease;
         stroke-width: 2.6;
         stroke-linecap: round;
       }
@@ -145,6 +154,51 @@ export type { BodyShape } from './body-figure.geometry';
         fill: #000;
         opacity: 0.28;
       }
+      .body,
+      .ground {
+        transform-origin: 60px 230px;
+      }
+      .is-active .body {
+        animation: hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+      }
+      .is-active .ground {
+        animation: ground 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+      }
+      @keyframes hop {
+        0% {
+          transform: none;
+        }
+        16% {
+          transform: scale(1.06, 0.92);
+        }
+        45% {
+          transform: translateY(-16px) scale(0.96, 1.05);
+        }
+        72% {
+          transform: scale(1.05, 0.94);
+        }
+        86% {
+          transform: scale(0.98, 1.02);
+        }
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes ground {
+        45% {
+          transform: scale(0.6);
+          opacity: 0.12;
+        }
+        72% {
+          transform: scale(1.06);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .is-active .body,
+        .is-active .ground {
+          animation: none;
+        }
+      }
     `,
   ],
 })
@@ -152,6 +206,8 @@ export class BodyFigureComponent implements OnChanges {
   @Input({ required: true }) shape!: BodyShape;
   @Input() female = false;
   @Input() label = '';
+  /** Al pasar a true el personaje da un saltito. */
+  @Input() active = false;
 
   g?: BodyGeometry;
 

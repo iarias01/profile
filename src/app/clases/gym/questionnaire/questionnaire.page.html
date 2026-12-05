@@ -250,8 +250,12 @@
               <app-body-figure
                 [shape]="option.shape"
                 [female]="sex === 'mujer'"
+                [active]="build === option.key"
                 [label]="'Silueta de contextura ' + option.name"
               ></app-body-figure>
+            </span>
+            <span class="build__check" aria-hidden="true">
+              <ion-icon name="checkmark"></ion-icon>
             </span>
             <strong>{{ option.name }}</strong>
             <small>{{ option.detail }}</small>
