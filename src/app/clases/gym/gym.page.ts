@@ -1,16 +1,12 @@
 import { AfterViewInit, Component, OnDestroy } from '@angular/core';
 
-interface GymService {
-  key: string;
-  name: string;
-  detail: string;
-  icon: string;
-}
-
-interface Choice {
-  key: string;
-  name: string;
-}
+import {
+  GYM_FREQUENCIES,
+  GYM_GOALS,
+  GYM_LEVELS,
+  GYM_SERVICES,
+  GYM_WHATSAPP_NUMBER,
+} from './gym.data';
 
 @Component({
   selector: 'app-gym',
@@ -19,73 +15,10 @@ interface Choice {
   standalone: false,
 })
 export class GymPage implements AfterViewInit, OnDestroy {
-  readonly services: GymService[] = [
-    {
-      key: 'presencial',
-      name: 'Asesoramiento presencial',
-      detail: 'Entrenamos juntos, corrijo técnica y ajusto cargas en el momento.',
-      icon: 'body-outline',
-    },
-    {
-      key: 'distancia',
-      name: 'Asesoramiento a distancia',
-      detail: 'Plan online con videollamadas, revisión de videos y chat.',
-      icon: 'videocam-outline',
-    },
-    {
-      key: 'rutinas',
-      name: 'Rutinas personalizadas',
-      detail: 'Planificación según tu objetivo, nivel y días disponibles.',
-      icon: 'clipboard-outline',
-    },
-    {
-      key: 'grupal',
-      name: 'Entrenamiento grupal',
-      detail: 'Funcional en grupo: más energía, mejor precio, mismos objetivos.',
-      icon: 'people-outline',
-    },
-    {
-      key: 'nutricion',
-      name: 'Orientación nutricional',
-      detail: 'Pautas de alimentación deportiva para acompañar tu entrenamiento.',
-      icon: 'nutrition-outline',
-    },
-    {
-      key: 'deportiva',
-      name: 'Preparación física deportiva',
-      detail: 'Fuerza, potencia y resistencia para rendir en tu deporte.',
-      icon: 'stopwatch-outline',
-    },
-    {
-      key: 'seguimiento',
-      name: 'Evaluación y seguimiento',
-      detail: 'Mediciones periódicas y ajustes del plan según tu progreso.',
-      icon: 'trending-up-outline',
-    },
-    {
-      key: 'domicilio',
-      name: 'A domicilio o al aire libre',
-      detail: 'Entrenamos en tu casa, en una plaza o donde te quede cómodo.',
-      icon: 'home-outline',
-    },
-  ];
-
-  readonly goals: Choice[] = [
-    { key: 'peso', name: 'Bajar de peso' },
-    { key: 'masa', name: 'Ganar masa muscular' },
-    { key: 'tonificar', name: 'Tonificar' },
-    { key: 'fuerza', name: 'Ganar fuerza' },
-    { key: 'rendimiento', name: 'Rendimiento deportivo' },
-    { key: 'salud', name: 'Salud y movilidad' },
-  ];
-
-  readonly levels: Choice[] = [
-    { key: 'inicial', name: 'Recién empiezo' },
-    { key: 'intermedio', name: 'Entreno hace un tiempo' },
-    { key: 'avanzado', name: 'Avanzado' },
-  ];
-
-  readonly frequencies = [1, 2, 3, 4, 5, 6];
+  readonly services = GYM_SERVICES;
+  readonly goals = GYM_GOALS;
+  readonly levels = GYM_LEVELS;
+  readonly frequencies = GYM_FREQUENCIES;
 
   // Texto repetido un número par de veces para que la cinta haga loop sin cortes.
   readonly tapeText = Array(16)
@@ -124,7 +57,7 @@ export class GymPage implements AfterViewInit, OnDestroy {
   daysPerWeek = 3;
 
   private observer?: IntersectionObserver;
-  private readonly whatsappNumber = '5491167997544';
+  private readonly whatsappNumber = GYM_WHATSAPP_NUMBER;
 
   get selectedServiceNames(): string[] {
     return this.services
@@ -142,6 +75,15 @@ export class GymPage implements AfterViewInit, OnDestroy {
 
   get daysLabel(): string {
     return `${this.daysPerWeek} ${this.daysPerWeek === 1 ? 'día' : 'días'} por semana`;
+  }
+
+  get questionnaireParams(): Record<string, string | number> {
+    return {
+      goal: this.goal,
+      level: this.level,
+      days: this.daysPerWeek,
+      services: [...this.selectedServices].join(','),
+    };
   }
 
   get whatsappUrl(): string {

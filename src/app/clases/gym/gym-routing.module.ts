@@ -8,6 +8,13 @@ const routes: Routes = [
     component: GymPage,
     title: 'Fuerza Pro | Entrenamiento personalizado',
   },
+  {
+    path: 'questionnaire',
+    loadChildren: () =>
+      import('./questionnaire/questionnaire.module').then(
+        (module) => module.QuestionnairePageModule,
+      ),
+  },
 ];
 
 @NgModule({

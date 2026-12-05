@@ -1,0 +1,791 @@
+<ion-content
+  [fullscreen]="true"
+  class="gym-q"
+  [class.gym-q--mobile]="isMobile"
+>
+  <nav class="navbar" aria-label="Navegación principal">
+    <div class="container navbar__inner">
+      <a class="brand" routerLink="..">
+        <span class="brand__mark" aria-hidden="true">
+          <ion-icon name="barbell"></ion-icon>
+        </span>
+        Fuerza Pro
+      </a>
+      <a class="back-link" routerLink="..">
+        <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+        Volver
+      </a>
+    </div>
+  </nav>
+
+  <main class="container wrap">
+    <header class="intro" *ngIf="!isMobile || stepIndex === 0">
+      <p class="eyebrow">
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        Cuestionario
+      </p>
+      <h1>Conozcámonos</h1>
+      <p class="muted">
+        Contame un poco de vos para armarte un plan seguro y a tu medida. Te
+        lleva unos minutos y al final me lo mandás por WhatsApp.
+      </p>
+    </header>
+
+    <div class="progress" *ngIf="isMobile">
+      <div class="progress__meta">
+        <span>{{ currentGroupTitle }}</span>
+        <span *ngIf="currentId !== 'summary'">
+          {{ stepIndex + 1 }} / {{ questionCount }}
+        </span>
+      </div>
+      <div
+        class="progress__bar"
+        role="progressbar"
+        aria-label="Progreso del cuestionario"
+        [attr.aria-valuenow]="progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <span [style.width.%]="progress"></span>
+      </div>
+    </div>
+
+    <!-- SOBRE VOS ============================================= -->
+    <section class="group" *ngIf="showGroup('about')">
+      <h2 class="group__title" *ngIf="!isMobile">Sobre vos</h2>
+
+      <div
+        class="q"
+        id="q-name"
+        *ngIf="show('name')"
+        [class.q--back]="direction === 'back'"
+        [class.q--error]="showError('name')"
+      >
+        <label class="q__label" for="f-name">
+          <span class="q__num">{{ numberOf('name') | number: '2.0' }}</span>
+          ¿Cuál es tu nombre completo?
+        </label>
+        <input
+          id="f-name"
+          class="field"
+          type="text"
+          autocomplete="name"
+          placeholder="Nombre y apellido"
+          [(ngModel)]="name"
+          (blur)="markTouched('name')"
+          (keydown.enter)="onEnter($event)"
+        />
+        <p class="q__error" *ngIf="showError('name')">
+          Escribí tu nombre y apellido.
+        </p>
+      </div>
+
+      <div class="q-row">
+        <div
+          class="q"
+          id="q-age"
+          *ngIf="show('age')"
+          [class.q--back]="direction === 'back'"
+          [class.q--error]="showError('age')"
+        >
+          <label class="q__label" for="f-age">
+            <span class="q__num">{{ numberOf('age') | number: '2.0' }}</span>
+            ¿Qué edad tenés?
+          </label>
+          <div class="field-unit">
+            <input
+              id="f-age"
+              class="field"
+              type="number"
+              inputmode="numeric"
+              min="10"
+              max="100"
+              placeholder="30"
+              [(ngModel)]="age"
+              (blur)="markTouched('age')"
+              (keydown.enter)="onEnter($event)"
+            />
+            <span>años</span>
+          </div>
+          <p class="q__error" *ngIf="showError('age')">
+            Ingresá una edad entre 10 y 100.
+          </p>
+        </div>
+
+        <div
+          class="q"
+          id="q-weight"
+          *ngIf="show('weight')"
+          [class.q--back]="direction === 'back'"
+          [class.q--error]="showError('weight')"
+        >
+          <label class="q__label" for="f-weight">
+            <span class="q__num">{{ numberOf('weight') | number: '2.0' }}</span>
+            ¿Cuánto pesás?
+          </label>
+          <div class="field-unit">
+            <input
+              id="f-weight"
+              class="field"
+              type="number"
+              inputmode="decimal"
+              min="25"
+              max="300"
+              step="0.1"
+              placeholder="70"
+              [(ngModel)]="weight"
+              (blur)="markTouched('weight')"
+              (keydown.enter)="onEnter($event)"
+            />
+            <span>kg</span>
+          </div>
+          <p class="q__error" *ngIf="showError('weight')">
+            Ingresá un peso entre 25 y 300 kg.
+          </p>
+        </div>
+
+        <div
+          class="q"
+          id="q-height"
+          *ngIf="show('height')"
+          [class.q--back]="direction === 'back'"
+          [class.q--error]="showError('height')"
+        >
+          <label class="q__label" for="f-height">
+            <span class="q__num">{{ numberOf('height') | number: '2.0' }}</span>
+            ¿Cuánto medís?
+          </label>
+          <div class="field-unit">
+            <input
+              id="f-height"
+              class="field"
+              type="number"
+              inputmode="numeric"
+              min="100"
+              max="230"
+              placeholder="172"
+              [(ngModel)]="height"
+              (blur)="markTouched('height')"
+              (keydown.enter)="onEnter($event)"
+            />
+            <span>cm</span>
+          </div>
+          <p class="q__error" *ngIf="showError('height')">
+            Ingresá tu altura en centímetros (entre 100 y 230).
+          </p>
+        </div>
+      </div>
+
+      <fieldset
+        class="q"
+        id="q-sex"
+        *ngIf="show('sex')"
+        [class.q--back]="direction === 'back'"
+        [class.q--error]="showError('sex')"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('sex') | number: '2.0' }}</span>
+          Sexo
+        </legend>
+        <div class="tiles tiles--two">
+          <label
+            *ngFor="let item of sexes"
+            class="tile"
+            [class.tile--selected]="sex === item.key"
+          >
+            <input
+              type="radio"
+              name="sex"
+              [checked]="sex === item.key"
+              (change)="setSex(item.key)"
+            />
+            <ion-icon
+              [name]="item.key === 'hombre' ? 'male' : 'female'"
+              aria-hidden="true"
+            ></ion-icon>
+            {{ item.name }}
+          </label>
+        </div>
+        <p class="q__error" *ngIf="showError('sex')">Elegí una opción.</p>
+      </fieldset>
+    </section>
+
+    <!-- CONTEXTURA ============================================ -->
+    <section class="group" *ngIf="showGroup('body')">
+      <h2 class="group__title" *ngIf="!isMobile">Tu contextura</h2>
+
+      <fieldset
+        class="q"
+        id="q-build"
+        *ngIf="show('build')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('build') | number: '2.0' }}</span>
+          ¿Cuál se parece más a tu contextura física?
+        </legend>
+        <p class="q__help" *ngIf="sex">
+          Elegí la que más se acerque, no tiene que ser exacta.
+        </p>
+
+        <p class="empty" *ngIf="!sex">
+          <ion-icon name="information-circle-outline" aria-hidden="true">
+          </ion-icon>
+          Primero elegí tu sexo para ver las opciones.
+        </p>
+
+        <div class="builds" *ngIf="sex">
+          <label
+            *ngFor="let option of buildOptions"
+            class="build"
+            [class.build--selected]="build === option.key"
+          >
+            <input
+              type="radio"
+              name="build"
+              [checked]="build === option.key"
+              (change)="build = option.key"
+            />
+            <span class="build__figure">
+              <app-body-figure
+                [shape]="option.shape"
+                [female]="sex === 'mujer'"
+                [label]="'Silueta de contextura ' + option.name"
+              ></app-body-figure>
+            </span>
+            <strong>{{ option.name }}</strong>
+            <small>{{ option.detail }}</small>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- CICLO MENSTRUAL ======================================= -->
+    <section class="group" *ngIf="showGroup('cycle')">
+      <h2 class="group__title" *ngIf="!isMobile">Ciclo menstrual</h2>
+
+      <fieldset
+        class="q"
+        id="q-periodRegularity"
+        *ngIf="show('periodRegularity')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('periodRegularity') | number: '2.0' }}
+          </span>
+          ¿Cómo es tu período?
+        </legend>
+        <div class="chips">
+          <label
+            *ngFor="let item of periodRegularities"
+            class="chip"
+            [class.chip--selected]="periodRegularity === item.key"
+          >
+            <input
+              type="radio"
+              name="periodRegularity"
+              [checked]="periodRegularity === item.key"
+              (change)="periodRegularity = item.key"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+      </fieldset>
+
+      <div
+        class="q"
+        id="q-lastPeriod"
+        *ngIf="show('lastPeriod')"
+        [class.q--back]="direction === 'back'"
+      >
+        <label class="q__label" for="f-lastPeriod">
+          <span class="q__num">{{ numberOf('lastPeriod') | number: '2.0' }}</span>
+          Fecha de tu última menstruación
+        </label>
+        <input
+          id="f-lastPeriod"
+          class="field field--date"
+          type="date"
+          [max]="today"
+          [(ngModel)]="lastPeriod"
+        />
+        <p class="q__help">Aproximada está bien.</p>
+      </div>
+
+      <fieldset
+        class="q"
+        id="q-periodFeeling"
+        *ngIf="show('periodFeeling')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('periodFeeling') | number: '2.0' }}
+          </span>
+          Durante el período, ¿cómo te sentís?
+        </legend>
+        <div class="options">
+          <label
+            *ngFor="let item of periodFeelings; let i = index"
+            class="option"
+            [class.option--selected]="periodFeeling === item.key"
+          >
+            <input
+              type="radio"
+              name="periodFeeling"
+              [checked]="periodFeeling === item.key"
+              (change)="periodFeeling = item.key"
+            />
+            <ion-icon
+              [name]="
+                i === 0
+                  ? 'happy-outline'
+                  : i === 1
+                    ? 'alert-circle-outline'
+                    : 'bed-outline'
+              "
+              aria-hidden="true"
+            ></ion-icon>
+            {{ item.name }}
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- ACTIVIDAD FÍSICA ====================================== -->
+    <section
+      class="group"
+      *ngIf="showGroup('activity')">
+      <h2 class="group__title" *ngIf="!isMobile">Actividad física</h2>
+
+      <fieldset
+        class="q"
+        id="q-active"
+        *ngIf="show('active')"
+        [class.q--back]="direction === 'back'"
+        [class.q--error]="showError('active')"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('active') | number: '2.0' }}</span>
+          ¿Hacés actividad física actualmente?
+        </legend>
+        <div class="tiles tiles--two">
+          <label
+            *ngFor="let item of yesNo"
+            class="tile"
+            [class.tile--selected]="active === item.key"
+          >
+            <input
+              type="radio"
+              name="active"
+              [checked]="active === item.key"
+              (change)="active = $any(item.key)"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+        <p class="q__error" *ngIf="showError('active')">Elegí una opción.</p>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-inactiveSince"
+        *ngIf="show('inactiveSince')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('inactiveSince') | number: '2.0' }}
+          </span>
+          ¿Hace cuánto que no hacés actividad física?
+        </legend>
+        <div class="chips">
+          <label
+            *ngFor="let item of inactiveRanges"
+            class="chip"
+            [class.chip--selected]="inactiveSince === item.key"
+          >
+            <input
+              type="radio"
+              name="inactiveSince"
+              [checked]="inactiveSince === item.key"
+              (change)="inactiveSince = item.key"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-activeSince"
+        *ngIf="show('activeSince')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('activeSince') | number: '2.0' }}
+          </span>
+          ¿Hace cuánto que la hacés?
+        </legend>
+        <div class="chips">
+          <label
+            *ngFor="let item of activeRanges"
+            class="chip"
+            [class.chip--selected]="activeSince === item.key"
+          >
+            <input
+              type="radio"
+              name="activeSince"
+              [checked]="activeSince === item.key"
+              (change)="activeSince = item.key"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-activeFrequency"
+        *ngIf="show('activeFrequency')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('activeFrequency') | number: '2.0' }}
+          </span>
+          ¿Con qué frecuencia? (veces por semana)
+        </legend>
+        <div class="days days--seven">
+          <label
+            *ngFor="let day of weekDays"
+            class="day"
+            [class.day--selected]="activeFrequency === day"
+          >
+            <input
+              type="radio"
+              name="activeFrequency"
+              [checked]="activeFrequency === day"
+              (change)="activeFrequency = day"
+            />
+            {{ day }}
+          </label>
+        </div>
+      </fieldset>
+
+      <div
+        class="q"
+        id="q-activityType"
+        *ngIf="show('activityType')"
+        [class.q--back]="direction === 'back'"
+      >
+        <label class="q__label" for="f-activityType">
+          <span class="q__num">
+            {{ numberOf('activityType') | number: '2.0' }}
+          </span>
+          ¿Qué actividad hacés?
+        </label>
+        <input
+          id="f-activityType"
+          class="field"
+          type="text"
+          placeholder="Ej.: gimnasio, fútbol, running, natación…"
+          [(ngModel)]="activityType"
+          (keydown.enter)="onEnter($event)"
+        />
+      </div>
+    </section>
+
+    <!-- SALUD ================================================= -->
+    <section
+      class="group"
+      *ngIf="showGroup('health')">
+      <h2 class="group__title" *ngIf="!isMobile">Salud</h2>
+
+      <fieldset
+        class="q"
+        id="q-injuries"
+        *ngIf="show('injuries')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('injuries') | number: '2.0' }}</span>
+          ¿Tenés o tuviste alguna lesión?
+        </legend>
+        <div class="tiles tiles--two">
+          <label
+            *ngFor="let item of yesNo"
+            class="tile"
+            [class.tile--selected]="hasInjuries === item.key"
+          >
+            <input
+              type="radio"
+              name="injuries"
+              [checked]="hasInjuries === item.key"
+              (change)="hasInjuries = $any(item.key)"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+        <div class="detail" *ngIf="hasInjuries === 'si'">
+          <label class="detail__label" for="f-injuries">
+            ¿Cuáles? Contame el detalle
+          </label>
+          <textarea
+            id="f-injuries"
+            class="field field--area"
+            rows="4"
+            placeholder="Ej.: esguince de tobillo derecho en 2023, dolor lumbar al levantar peso…"
+            [(ngModel)]="injuries"
+          ></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-disability"
+        *ngIf="show('disability')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">
+            {{ numberOf('disability') | number: '2.0' }}
+          </span>
+          ¿Tenés alguna discapacidad o impedimento?
+        </legend>
+        <div class="tiles tiles--two">
+          <label
+            *ngFor="let item of yesNo"
+            class="tile"
+            [class.tile--selected]="hasDisability === item.key"
+          >
+            <input
+              type="radio"
+              name="disability"
+              [checked]="hasDisability === item.key"
+              (change)="hasDisability = $any(item.key)"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+        <div class="detail" *ngIf="hasDisability === 'si'">
+          <label class="detail__label" for="f-disability">
+            ¿Cuáles? Contame el detalle
+          </label>
+          <textarea
+            id="f-disability"
+            class="field field--area"
+            rows="4"
+            placeholder="Contame lo que te parezca importante para adaptar el entrenamiento."
+            [(ngModel)]="disability"
+          ></textarea>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- PLAN ================================================== -->
+    <section
+      class="group"
+      *ngIf="showGroup('plan')">
+      <h2 class="group__title" *ngIf="!isMobile">Tu plan</h2>
+
+      <fieldset
+        class="q"
+        id="q-goal"
+        *ngIf="show('goal')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('goal') | number: '2.0' }}</span>
+          ¿Cuál es tu objetivo?
+        </legend>
+        <div class="chips">
+          <label
+            *ngFor="let item of goals"
+            class="chip"
+            [class.chip--selected]="goal === item.key"
+          >
+            <input
+              type="radio"
+              name="goal"
+              [checked]="goal === item.key"
+              (change)="goal = item.key"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+        <div class="detail" *ngIf="goal === 'competir'">
+          <label class="detail__label" for="f-discipline">
+            ¿En qué disciplina?
+          </label>
+          <input
+            id="f-discipline"
+            class="field"
+            type="text"
+            placeholder="Ej.: powerlifting, crossfit, culturismo, atletismo…"
+            [(ngModel)]="discipline"
+            (keydown.enter)="onEnter($event)"
+          />
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-level"
+        *ngIf="show('level')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('level') | number: '2.0' }}</span>
+          ¿Cuál es tu nivel?
+        </legend>
+        <div class="chips">
+          <label
+            *ngFor="let item of levels"
+            class="chip"
+            [class.chip--selected]="level === item.key"
+          >
+            <input
+              type="radio"
+              name="level"
+              [checked]="level === item.key"
+              (change)="level = item.key"
+            />
+            {{ item.name }}
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-days"
+        *ngIf="show('days')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('days') | number: '2.0' }}</span>
+          ¿Cuántos días por semana querés entrenar?
+        </legend>
+        <div class="days">
+          <label
+            *ngFor="let day of frequencies"
+            class="day"
+            [class.day--selected]="days === day"
+          >
+            <input
+              type="radio"
+              name="days"
+              [checked]="days === day"
+              (change)="days = day"
+            />
+            {{ day }}
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset
+        class="q"
+        id="q-services"
+        *ngIf="show('services')"
+        [class.q--back]="direction === 'back'"
+      >
+        <legend class="q__label">
+          <span class="q__num">{{ numberOf('services') | number: '2.0' }}</span>
+          ¿Qué servicios te interesan?
+        </legend>
+        <p class="q__help">Podés elegir varios.</p>
+        <div class="services">
+          <label
+            *ngFor="let service of services"
+            class="service"
+            [class.service--selected]="selectedServices.has(service.key)"
+          >
+            <input
+              type="checkbox"
+              [checked]="selectedServices.has(service.key)"
+              (change)="toggleService(service.key)"
+            />
+            <ion-icon [name]="service.icon" aria-hidden="true"></ion-icon>
+            <span>{{ service.name }}</span>
+            <span class="service__check" aria-hidden="true">
+              <ion-icon name="checkmark"></ion-icon>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- RESUMEN (mobile) ====================================== -->
+    <section class="q summary" *ngIf="isMobile && currentId === 'summary'">
+      <h2 class="summary__title">Revisá tus respuestas</h2>
+      <dl>
+        <div *ngFor="let row of summary">
+          <dt>{{ row.label }}</dt>
+          <dd [class.is-empty]="row.value === 'Sin responder'">
+            {{ row.value }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- ENVÍO (escritorio) ==================================== -->
+    <section class="send" *ngIf="!isMobile">
+      <div>
+        <p class="send__kicker">Último paso</p>
+        <p class="send__title">Mandame tus respuestas</p>
+        <p class="send__hint" *ngIf="missingCount; else ready">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          Faltan {{ missingCount }}
+          {{ missingCount === 1 ? 'dato obligatorio' : 'datos obligatorios' }}.
+        </p>
+        <ng-template #ready>
+          <p class="send__hint">
+            <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+            Todo listo. Se abre WhatsApp con tus respuestas.
+          </p>
+        </ng-template>
+      </div>
+      <button class="whatsapp-button" type="button" (click)="send()">
+        <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+        Enviar por WhatsApp
+      </button>
+    </section>
+  </main>
+</ion-content>
+
+<ion-footer class="gym-q-footer" *ngIf="isMobile">
+  <div class="stepper">
+    <button
+      class="stepper__back"
+      type="button"
+      [disabled]="stepIndex === 0"
+      (click)="back()"
+      aria-label="Pregunta anterior"
+    >
+      <ion-icon name="arrow-back" aria-hidden="true"></ion-icon>
+    </button>
+
+    <button
+      *ngIf="currentId !== 'summary'; else sendButton"
+      class="stepper__next"
+      type="button"
+      (click)="next()"
+    >
+      {{ stepIndex === questionCount - 1 ? 'Revisar' : 'Siguiente' }}
+      <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+    </button>
+
+    <ng-template #sendButton>
+      <button
+        class="stepper__next stepper__next--send"
+        type="button"
+        (click)="send()"
+      >
+        <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+        Enviar por WhatsApp
+      </button>
+    </ng-template>
+  </div>
+</ion-footer>
