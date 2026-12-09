@@ -54,17 +54,11 @@ export class ItPage implements OnInit, AfterViewInit, OnDestroy {
     maximumFractionDigits: 0,
   });
   // Tramos ordenados por cantidad mínima de personas (de mayor a menor).
-  private readonly pricing: Record<SubjectKey, RateTier[]> = {
-    computacion: [
-      { minPeople: 5, minutes: 60, price: 13000 },
-      { minPeople: 2, minutes: 60, price: 15000 },
-      { minPeople: 1, minutes: 45, price: 18000 },
-    ],
-    programacion: [
-      { minPeople: 7, minutes: 60, price: 13500 },
-      { minPeople: 1, minutes: 45, price: 18000 },
-    ],
-  };
+  private readonly pricing: RateTier[] = [
+    { minPeople: 5, minutes: 60, price: 13000 },
+    { minPeople: 2, minutes: 60, price: 15000 },
+    { minPeople: 1, minutes: 45, price: 18000 },
+  ];
 
   constructor(private readonly route: ActivatedRoute) {}
 
@@ -73,15 +67,7 @@ export class ItPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get rate(): Rate {
-    return this.pricing[this.subject].find(
-      (tier) => this.people >= tier.minPeople,
-    )!;
-  }
-
-  get discountHint(): string {
-    return this.subject === 'computacion'
-      ? '// descuento grupal: 2 a 4 personas $15.000 · 5 o más $13.000 (por hora)'
-      : '// el descuento grupal se aplica desde 7 personas';
+    return this.pricing.find((tier) => this.people >= tier.minPeople)!;
   }
 
   get total(): string {
